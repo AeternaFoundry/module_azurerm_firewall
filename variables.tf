@@ -59,6 +59,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.firewalls : (
+        can(regex("^[0-9a-zA-Z]([0-9a-zA-Z._-]{0,}[0-9a-zA-Z_])?$", v.name))
+      )
+    ])
+    error_message = "[from validate.FirewallName: must match ^[0-9a-zA-Z]([0-9a-zA-Z._-]{0,}[0-9a-zA-Z_])?$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.firewalls : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -83,6 +91,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.firewalls : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.firewalls : (
+        contains(["AZFW_Hub", "AZFW_VNet"], v.sku_name)
+      )
+    ])
+    error_message = "must be one of: AZFW_Hub, AZFW_VNet"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.firewalls : (
+        contains(["Basic", "Premium", "Standard"], v.sku_tier)
+      )
+    ])
+    error_message = "must be one of: Basic, Premium, Standard"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.firewalls : (
         v.ip_configuration == null || alltrue([for item in v.ip_configuration : (length(item.name) > 0)])
       )
     ])
@@ -95,6 +127,14 @@ EOT
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.firewalls : (
+        v.threat_intel_mode == null || (contains(["Alert", "Deny", "Off"], v.threat_intel_mode))
+      )
+    ])
+    error_message = "must be one of: Alert, Deny, Off"
   }
   validation {
     condition = alltrue([
@@ -120,6 +160,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 23 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 18 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
