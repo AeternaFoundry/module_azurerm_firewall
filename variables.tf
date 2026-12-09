@@ -23,6 +23,11 @@ Optional:
         - name (required)
         - public_ip_address_id (required)
         - subnet_id (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
     - virtual_hub (block):
         - public_ip_count (optional)
         - virtual_hub_id (required)
@@ -50,6 +55,12 @@ EOT
       name                 = string
       public_ip_address_id = string
       subnet_id            = string
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
     virtual_hub = optional(object({
       public_ip_count = optional(number)
