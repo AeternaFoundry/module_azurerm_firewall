@@ -78,6 +78,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.firewalls : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.firewalls : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -113,7 +121,7 @@ EOT
         contains(["AZFW_Hub", "AZFW_VNet"], v.sku_name)
       )
     ])
-    error_message = "must be one of: AZFW_Hub, AZFW_VNet"
+    error_message = "must be one of: \"AZFW_Hub\", \"AZFW_VNet\""
   }
   validation {
     condition = alltrue([
@@ -121,7 +129,15 @@ EOT
         contains(["Basic", "Premium", "Standard"], v.sku_tier)
       )
     ])
-    error_message = "must be one of: Basic, Premium, Standard"
+    error_message = "must be one of: \"Basic\", \"Premium\", \"Standard\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.firewalls : (
+        v.firewall_policy_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.firewall_policy_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -134,6 +150,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.firewalls : (
+        v.ip_configuration == null || alltrue([for item in v.ip_configuration : (item.public_ip_address_id == null || (can(regex("^(/[^/]+/[^/]+)+$", item.public_ip_address_id))))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.firewalls : (
         v.management_ip_configuration == null || (length(v.management_ip_configuration.name) > 0)
       )
     ])
@@ -142,10 +166,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.firewalls : (
+        v.management_ip_configuration == null || (can(regex("^(/[^/]+/[^/]+)+$", v.management_ip_configuration.public_ip_address_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.firewalls : (
         v.threat_intel_mode == null || (contains(["Alert", "Deny", "Off"], v.threat_intel_mode))
       )
     ])
-    error_message = "must be one of: Alert, Deny, Off"
+    error_message = "must be one of: \"Alert\", \"Deny\", \"Off\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.firewalls : (
+        v.virtual_hub == null || (can(regex("^(/[^/]+/[^/]+)+$", v.virtual_hub.virtual_hub_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -171,6 +211,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 18 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
